@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
+<title>RWebSim's IHTX-er</title>
+<link rel="stylesheet" href="community.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="effect-maker.css">
+<link rel="stylesheet" href="color-exchange.css">
+<link rel="stylesheet" href="thumbnail.css">
+<link rel="stylesheet" href="watermark.css">
+<link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="effects.css">
+<link rel="stylesheet" href="effect-chains.css">
+<link rel="stylesheet" href="themes.css">
+</head>
+<body>
+
+<aside id="playsMilestone" aria-label="300 plays milestone">
+  <span>WE FINALLY HIT 300 PLAYS!!!</span>
+  <button id="closePlaysMilestone" type="button" aria-label="Dismiss milestone">×</button>
+</aside>
+
+<section id="introScreen" aria-label="RWebSim intro">
+  <div class="intro-card">
+    <h1>RWebSim's IHTX-er</h1>
+    <div class="intro-actions">
+      <button id="makeIhtxBtn" type="button">Make IHTX</button>
+      <button id="seeCommunityBtn" type="button">See Community</button>
+    </div>
+  </div>
+</section>
+
+<div id="top-bar">
+  <h1>🎃RWebSim's IHTX-er🎃</h1>
+  <input type="file" id="fileInput" accept="video/*" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden">
+  <label for="fileInput" id="chooseBtn" class="toolbar-btn">Choose Video</label>
+  <label class="example-picker-label" for="exampleVideoSelect">Use example</label>
+  <select id="exampleVideoSelect" aria-label="Choose an example video">
+    <option value="">Choose a video…</option>
+    <option value="uploads/Klaskyklaskyklaskyklasky_Gummy_Bear_Song_Version.mp4">Gummy Bear Song Version</option>
+    <option value="uploads/Klasky_Csupo_Logo_1998_c.mp4">Klasky Csupo Logo 1998 (C)</option>
+    <option value="uploads/Klasky_Csupo_Logo_1998_b.mp4">Klasky Csupo Logo 1998 (B)</option>
+    <option value="uploads/Klasky_Csupo_Logo_1998_a.mp4">Klasky Csupo Logo 1998 (A)</option>
+  </select>
+  <button id="playBtn"   disabled onclick="togglePlay()">Play</button>
+  <button id="proExportBtn" disabled onclick="startProExport()" title="Frame-accurate export via WebCodecs (Chrome 94+). Seeks every frame — slower, zero drops.">Process</button>
+  <label class="theme-picker" for="themeSelect">Themes🎨</label>
+  <select id="themeSelect" aria-label="Choose a theme">
+    <option value="october">October</option>
+    <option value="bliss">Windows XP Bliss</option>
+  </select>
+  <button id="musicBtn" onclick="toggleMusic()" title="Mute / unmute background music">Music: ♪</button>
+  <button id="communityOpenBtn" type="button">🌐 Community</button>
+  <button id="effectChainCommunityOpenBtn" type="button">Effect Chain Community</button>
+  <button id="cancelBtn" onclick="cancelExport()">Cancel Export</button>
+  <button id="openThumbnailBtn" type="button">Create IHTX Thumbnail</button>
+</div>
+
+<section id="watermark-bar" aria-label="Custom video watermark">
+  <strong>WATERMARK</strong>
+  <label for="watermarkImageInput" class="watermark-upload">Add Image</label>
+  <input id="watermarkImageInput" type="file" accept="image/*" hidden>
+  <input id="watermarkTextInput" type="text" maxlength="80" placeholder="Or enter watermark text" aria-label="Watermark text">
+  <label class="watermark-control">Position
+    <select id="watermarkPosition">
+      <option value="bottom-right">Bottom right</option>
+      <option value="bottom-left">Bottom left</option>
+      <option value="top-right">Top right</option>
+      <option value="top-left">Top left</option>
+      <option value="center">Center</option>
+    </select>
+  </label>
+  <label class="watermark-control">Size <input id="watermarkSize" type="range" min="5" max="300" value="22"><output id="watermarkSizeValue">22%</output></label>
+  <label class="watermark-control">Opacity <input id="watermarkOpacity" type="range" min="5" max="100" value="85"><output id="watermarkOpacityValue">85%</output></label>
+  <label class="watermark-control">Blend
+    <select id="watermarkBlendMode">
+      <option value="adding">Adding</option>
+      <option value="multiply">Multiply</option>
+      <option value="overlay">Overlay</option>
+      <option value="difference">Difference</option>
+    </select>
+  </label>
+  <label class="watermark-toggle"><input id="watermarkEnabled" type="checkbox" checked> Show</label>
+  <button id="clearWatermarkBtn" type="button">Clear</button>
+  <span id="watermarkFileName" aria-live="polite"></span>
+</section>
+
+<section id="scenes-section" aria-label="Video scenes">
+  <div id="scenes-header"><span>VIDEO SEQUENCE</span><button id="addSceneBtn" type="button" onclick="addScene()">+ Add Video Clip</button></div>
+  <div id="scenes-list"></div>
+</section>
+
+<div id="canvas-panel">
+  <div id="no-video">No video loaded</div>
+  <div id="webgl-error">WebGL not supported in this browser.<br>Try Chrome or Firefox.</div>
+  <canvas id="glCanvas" style="display:none"></canvas>
+</div>
+
+<div id="layers-section">
+  <div id="layers-header">
+    <span>EFFECTS LAYERS</span>
+    <button id="addLayerBtn" onclick="addLayer()">+ Add Layer</button>
+    <div id="effectDescriptionTools">
+      <input id="effectDescriptionInput" type="text" maxlength="240" placeholder="Describe a visual effect…" aria-label="Describe a visual effect">
+      <button id="buildDescribedEffectBtn" type="button">Make</button>
+      <span id="effectDescriptionStatus" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <div id="layers-list"></div>
+</div>
+
+<div id="chain-mgmt-section">
+  <div id="chain-mgmt-header"><span>EFFECT CHAIN MANAGEMENT</span></div>
+  <div id="chain-mgmt-actions">
+    <button id="saveChainBtn" onclick="saveEffectChain()">Save Effect Chain</button>
+    <button id="resetEffectChainBtn" onclick="resetEffectChain()">Reset Effects</button>
+    <input type="file" id="chainFileInput" accept="application/json,.json" style="position:absolute;width:0;height:0;opacity:0;overflow:hidden"
+      onchange="loadEffectChainFile(event)">
+    <label for="chainFileInput" id="loadChainBtn" class="toolbar-btn">Load Effect Chain</label>
+    <button id="publishEffectChainBtn" type="button">Publish Effect Chain</button>
+  </div>
+</div>
+
+<div id="video-sources-section">
+  <div id="video-sources-header">
+    <span>VIDEO SOURCES</span>
+    <button id="addVideoSourceBtn" onclick="addVideoSource()">+ Add Source</button>
+  </div>
+  <div id="video-sources-list"></div>
+  <div class="vs-hint">Each source overlays the processed video on the export number you set (preview shows export 1).</div>
+</div>
+
+<div id="audio-pitch-section">
+  <div id="audio-pitch-header">
+    <span>AUDIO PITCH LAYERS</span>
+    <label class="pitch-engine-label" title="Pitch-shifting engine used for all pitch layers">
+      Pitch Engine
+      <select id="pitchEngineSelect" onchange="setPitchEngine(this.value)">
+        <option value="default">Default (Vegas Pro)</option>
+        <option value="capcut">CapCut Pitch</option>
+        <option value="a17">A17 Pitch</option>
+        <option value="kinemaster">Kinemaster Pitches</option>
+        <option value="avs">AVS Pitch</option>
+        <option value="audioalter">Audio Alter Pitch</option>
+      </select>
+    </label>
+    <button id="addPitchLayerBtn" onclick="addPitchLayer()">+ Add Layer</button>
+    <label class="toggle-label" style="color:#c8ffd6;margin-left:auto">
+      <input type="checkbox" id="reverseAudioChk" onchange="setReverseAudio(this.checked)"
+        title="Reverse only the selected audio range (START and DURATION) in preview and export">
+      <span style="font-weight:bold;letter-spacing:1px">REVERSE AUDIO SELECTION</span>
+    </label>
+  </div>
+  <div id="audio-pitch-list">
+    <span class="pitch-mix-hint">No pitch layers — original audio passes through.</span>
+  </div>
+</div>
+
+<div id="audio-effects-section">
+  <div id="audio-effects-header">
+    <span>AUDIO EFFECTS</span>
+    <select id="audioEffectTypeSelect" class="ae-select">
+      <option value="Wave Hammer">Wave Hammer</option>
+      <option value="Vibrato">Vibrato</option>
+      <option value="Vocoder">Vocoder</option>
+      <option value="Second Vocoder">Second Vocoder</option>
+      <option value="Audio Chord">Audio Chord</option>
+      <option value="Bitcrusher">Bitcrusher</option>
+      <option value="Crazy Diamond">Crazy Diamond</option>
+      <option value="Autotune">Autotune</option>
+    </select>
+    <button id="addAudioEffectBtn" onclick="addAudioEffectFromSelect()">+ Add Effect</button>
+  </div>
+  <div id="audio-effects-list"></div>
+</div>
+
+
+
+<div id="repeat-bar">
+  <label>REPETITIONS</label>
+  <input type="number" id="repetitionsInput" value="1" min="1" max="999" step="1" onchange="updateRepeatHint()" oninput="updateRepeatHint()">
+  <label for="mainStartInput">START (s)</label>
+  <input type="number" id="mainStartInput" value="0" min="0" step="0.01" style="width:62px" title="Start the main video from this time in seconds" onchange="setMainStartTime(this.value)">
+  <span class="repeat-hint">
+    concat: <span class="rep-seq" id="repeatSeqLabel">1</span>
+    &nbsp;·&nbsp; effects re-applied per pass
+  </span>
+  <span style="color:rgba(160,220,255,.4);margin:0 4px">│</span>
+  <label>DURATION</label>
+  <input type="number" id="durationInput" value="" min="0" step="0.01" placeholder="full" style="width:62px"
+    title="Trim: stop each repetition at this many seconds (leave blank for full video)" onchange="updateRepeatHint()" oninput="updateRepeatHint()">
+  <span class="repeat-hint">sec &nbsp;·&nbsp; trims end</span>
+  <span style="color:rgba(160,220,255,.4);margin:0 4px">│</span>
+  <label>FPS</label>
+  <input type="number" id="fpsInput" value="30" min="1" max="120" step="1" style="width:52px"
+    title="Export frame rate — also used to snap the duration trim to an exact frame boundary" onchange="updateRepeatHint()" oninput="updateRepeatHint()">
+  <span class="repeat-hint" id="trimFramesLabel"></span>
+  <span style="color:rgba(160,220,255,.4);margin:0 4px">│</span>
+  <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none">
+    <input type="checkbox" id="lastRepOnlyChk" onchange="updateRepeatHint()"
+      title="Export only the last repetition — effects are still applied N times, but the output is one rep long">
+    <span style="font-size:11px;font-weight:bold;color:#aaa;letter-spacing:.04em">LAST REP ONLY</span>
+  </label>
+  <span style="color:rgba(160,220,255,.4);margin:0 4px">│</span>
+  <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none">
+    <input type="checkbox" id="reverseVideoChk" onchange="setReverseVideo(this.checked)"
+      title="Reverse the video on every odd repetition (1, 3, 5, 7...): the clip plays backwards on those exports — a back-and-forth ping-pong">
+    <span style="font-size:11px;font-weight:bold;color:#7fd7ff;letter-spacing:.04em">REVERSE VIDEO</span>
+  </label>
+</div>
+
+<div id="status-bar">
+  <div id="status-text">Ready</div>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+</div>
+
+<div id="output-strip">
+  <div id="output-strip-label">OUTPUT</div>
+  <video id="outputVideo" controls></video>
+  <div id="output-strip-actions">
+    <button onclick="downloadOutput()">Download</button>
+    <button onclick="shareToCommunity()">Share To Community</button>
+    <button onclick="closeOutputStrip()">Close</button>
+  </div>
+</div>
+
+
+
+<!-- Effect type dropdown -->
+<div id="effect-dropdown">
+  <label class="effect-search-wrap"><span aria-hidden="true">⌕</span><input class="effect-search" type="search" placeholder="Find an effect…" aria-label="Find an effect"></label>
+  <div class="dd-item" onclick="selectEffect('Image')">Image</div>
+  <div class="dd-item" onclick="selectEffect('Hue')">Hue</div>
+  <div class="dd-item" onclick="selectEffect('HSL Adjust')">HSL Adjust</div>
+  <div class="dd-item" onclick="selectEffect('Wave')">Wave</div>
+  <div class="dd-item" onclick="selectEffect('NBFX Wiggle')">NBFX Wiggle</div>
+  <div class="dd-item" onclick="selectEffect('Kinemaster Wave Warp')">Kinemaster Wave Warp</div>
+  <div class="dd-item" onclick="selectEffect('Kinemaster Ripple')">Kinemaster Ripple</div>
+  <div class="dd-item" onclick="selectEffect('Turbulence')">Turbulence</div>
+  <div class="dd-item" onclick="selectEffect('Wave-inner')">Wave-inner</div>
+  <div class="dd-item" onclick="selectEffect('Fisheye')">Fisheye</div>
+  <div class="dd-item" onclick="selectEffect('Sphere')">Sphere</div>
+  <div class="dd-item" onclick="selectEffect('Cylinder')">Cylinder</div>
+  <div class="dd-item" onclick="selectEffect('Swirl')">Swirl</div>
+  <div class="dd-item" onclick="selectEffect('Mirror')">Mirror</div>
+  <div class="dd-item" onclick="selectEffect('HFlip')">HFlip</div>
+  <div class="dd-item" onclick="selectEffect('VFlip')">VFlip</div>
+  <div class="dd-item" onclick="selectEffect('Invert')">Invert</div>
+  <div class="dd-item" onclick="selectEffect('Invert Luminosity')">Invert Luminosity</div>
+  <div class="dd-item" onclick="selectEffect('Solarize')">Solarize</div>
+  <div class="dd-item" onclick="selectEffect('Gradient Map')">Gradient Map</div>
+  <div class="dd-item" onclick="selectEffect('Channel Remap')">Channel Remap</div>
+  <div class="dd-item" onclick="selectEffect('Color Exchange')">Color Exchange</div>
+  <div class="dd-item" onclick="selectEffect('LUT Stealer')">LUT Stealer</div>
+  <div class="dd-item" onclick="selectEffect('Saturation')">Saturation</div>
+  <div class="dd-item" onclick="selectEffect('Color Curves')">Color Curves</div>
+  <div class="dd-item" onclick="selectEffect('Hue2')">Hue2</div>
+  <div class="dd-item" onclick="selectEffect('MegaPhoto Hue Cycle')">MegaPhoto Hue Cycle</div>
+  <div class="dd-item" onclick="selectEffect('Brightness')">Brightness</div>
+  <div class="dd-item" onclick="selectEffect('Threshold')">Threshold</div>
+  <div class="dd-item" onclick="selectEffect('Gain')">Gain</div>
+  <div class="dd-item" onclick="selectEffect('Gamma')">Gamma</div>
+  <div class="dd-item" onclick="selectEffect('Contrast')">Contrast</div>
+  <div class="dd-item" onclick="selectEffect('Speed')">Speed</div>
+  <div class="dd-item" onclick="selectEffect('Difference Reverse')">Difference Reverse</div>
+  <div class="dd-item" onclick="selectEffect('LensCorrection')">LensCorrection</div>
+  <div class="dd-item" onclick="selectEffect('Offset')">Offset</div>
+  <div class="dd-item" onclick="selectEffect('Scroll')">Scroll</div>
+  <div class="dd-item" onclick="selectEffect('Rotate')">Rotate</div>
+  <div class="dd-item" onclick="selectEffect('AVS Rotation')">AVS Rotation</div>
+  <div class="dd-item" onclick="selectEffect('Stretch')">Stretch</div>
+  <div class="dd-item" onclick="selectEffect('Mesh Warp')">Mesh Warp</div>
+  <div class="dd-item" onclick="selectEffect('GM91Deform')">GM91Deform</div>
+  <div class="dd-item" onclick="selectEffect('GM89Deform')">GM89Deform</div>
+  <div class="dd-item" onclick="selectEffect('Displacement Map')">Displacement Map</div>
+  <div class="dd-item" onclick="selectEffect('Polar Displace')">Polar Displace</div>
+  <div class="dd-item" onclick="selectEffect('Polar Displacement Map')">Polar Displacement Map</div>
+  <div class="dd-item" onclick="selectEffect('TV Simulator Displacement Map')">TV Simulator Displacement Map</div>
+  <div class="dd-item" onclick="selectEffect('Height Map')">Height Map</div>
+  <div class="dd-item" onclick="selectEffect('Fat Height Map')">Fat Height Map</div>
+  <div class="dd-item" onclick="selectEffect('Ripple')">Ripple</div>
+  <div class="dd-item" onclick="selectEffect('Shake')">Shake</div>
+  <div class="dd-item" onclick="selectEffect('Split Normal')">Split Normal</div>
+  <div class="dd-item" onclick="selectEffect('Zoom Blur')">Zoom Blur</div>
+  <div class="dd-item" onclick="selectEffect('Insect Vision')">Insect Vision</div>
+  <div class="dd-item" onclick="selectEffect('TV Simulator')">TV Simulator</div>
+  <div class="dd-item" onclick="selectEffect('Timecode')">Timecode</div>
+</div>
+
+<video id="srcVideo" playsinline></video>
+
+<section id="communityWindow" class="community-window" aria-label="Community videos" aria-hidden="true">
+  <header class="community-header">
+    <h2>🌐 Community</h2>
+    <button id="communityCloseBtn" class="community-close" aria-label="Close community">Close</button>
+  </header>
+  <nav id="communityTabs" class="community-tabs" aria-label="Sort community videos">
+    <button data-sort="newest" class="active">Newest</button>
+    <button data-sort="oldest">Oldest</button>
+    <button data-sort="viewed">Most Viewed</button>
+    <button data-sort="liked">Most Liked</button>
+    <button data-sort="disliked">Most Disliked</button>
+    <button data-sort="commented">Most Commented</button>
+  </nav>
+  <main id="communityFeed" class="community-feed" aria-live="polite"></main>
+</section>
+
+<section id="effectChainCommunity" class="effect-chain-community" aria-hidden="true" aria-label="Effect chain community">
+  <header class="ecc-header"><h2>Effect Chain Community</h2><button id="effectChainCommunityCloseBtn" type="button">Close</button></header>
+  <main id="effectChainFeed" class="ecc-feed" aria-live="polite"></main>
+</section>
+<div id="publishChainDialog" class="publish-chain-dialog" aria-hidden="true">
+  <form id="publishChainForm" class="publish-chain-card">
+    <h2>Publish effect chain</h2>
+    <label for="publishChainName">What should this effect chain be called?</label>
+    <input id="publishChainName" name="name" maxlength="80" required autocomplete="off" placeholder="Effect chain name">
+    <div id="publishChainError" class="publish-chain-error" aria-live="polite"></div>
+    <div class="publish-chain-actions"><button type="button" id="cancelPublishChainBtn">Cancel</button><button type="submit">Publish</button></div>
+  </form>
+</div>
+
+<section id="thumbnailCreator" class="thumbnail-creator" aria-hidden="true" aria-label="IHTX thumbnail creator">
+  <header class="thumbnail-header">
+    <button id="closeThumbnailBtn" type="button" class="thumbnail-back">← Back to editor</button>
+    <h2>Create IHTX Thumbnail</h2>
+    <button id="downloadThumbnailBtn" type="button" class="thumbnail-export">Download PNG</button>
+  </header>
+  <div class="thumbnail-tools">
+    <button id="addThumbnailTextBtn" type="button">+ Add Text</button>
+    <label for="thumbnailImageInput" class="thumbnail-upload">+ Add Image</label>
+    <input id="thumbnailImageInput" type="file" accept="image/*" hidden>
+    <label class="thumbnail-control">Background <input id="thumbnailBackground" type="color" value="#261725"></label>
+    <span class="thumbnail-divider"></span>
+    <input id="thumbnailTextInput" class="thumbnail-text-input" type="text" placeholder="Select text to edit" aria-label="Selected text" disabled>
+    <label class="thumbnail-control">Size <input id="thumbnailFontSize" type="number" min="12" max="220" value="82" disabled></label>
+    <label class="thumbnail-control">Text color <input id="thumbnailTextColor" type="color" value="#ffffff" disabled></label>
+    <label class="thumbnail-control">Font
+      <select id="thumbnailFontFamily" disabled>
+        <option value="TikTokDisplay">TikTok</option>
+        <option value="Arial">Arial</option>
+        <option value="Impact">Impact</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Trebuchet MS">Trebuchet</option>
+        <option value="Comic Sans MS">Comic Sans</option>
+        <option value="Creepster">Creepster</option>
+      </select>
+    </label>
+    <label class="thumbnail-control image-control">Width <input id="thumbnailImageWidth" type="number" min="30" max="1400" disabled></label>
+    <label class="thumbnail-control image-control">Height <input id="thumbnailImageHeight" type="number" min="30" max="1400" disabled></label>
+    <label class="thumbnail-control image-control">Skew X <input id="thumbnailSkewX" type="range" min="-60" max="60" value="0" disabled><output id="thumbnailSkewXValue">0°</output></label>
+    <label class="thumbnail-control image-control">Skew Y <input id="thumbnailSkewY" type="range" min="-60" max="60" value="0" disabled><output id="thumbnailSkewYValue">0°</output></label>
+    <label class="thumbnail-control image-control">Effect
+      <select id="thumbnailImageEffect" disabled>
+        <option value="none">None</option>
+        <option value="bulge">Bulge</option>
+        <option value="swirl">Swirl</option>
+        <option value="hue">Hue</option>
+        <option value="glitch">Glitch</option>
+        <option value="wavy">Wavy</option>
+      </select>
+    </label>
+    <label class="thumbnail-control image-control">Intensity <input id="thumbnailEffectStrength" type="range" min="0" max="100" value="50" disabled><output id="thumbnailEffectStrengthValue">50%</output></label>
+    <button id="deleteThumbnailItemBtn" type="button" class="thumbnail-delete" disabled>Delete selected</button>
+  </div>
+  <main class="thumbnail-stage-wrap">
+    <div class="thumbnail-stage-frame">
+      <canvas id="thumbnailCanvas" width="1280" height="720" aria-label="Thumbnail canvas. Drag items to position them."></canvas>
+    </div>
+    <p class="thumbnail-hint">Drag items to position them. Select an image to resize, skew or apply effects.</p>
+  </main>
+</section>
+
+<script type="module" src="community.js"></script>
+<script type="module" src="effect-chains.js"></script>
+<script src="app.js"></script>
+<script src="thumbnail.js"></script>
+<script src="watermark.js"></script>
+</body>

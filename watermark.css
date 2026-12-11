@@ -1,0 +1,21 @@
+#watermark-bar {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px;
+  padding:7px 10px; color:#f5e9e2; background:linear-gradient(180deg,rgba(51,31,52,.96),rgba(28,20,34,.98));
+  border-bottom:1px solid #684151; box-shadow:inset 0 1px rgba(255,210,168,.08);
+}
+#watermark-bar strong { color:#ffd49a; font-size:11px; letter-spacing:.1em; margin-right:4px; }
+#watermark-bar .watermark-upload { display:inline-flex; align-items:center; min-height:28px; padding:4px 9px; border:1px solid #ffc078; border-radius:8px; color:#29151f; background:linear-gradient(180deg,#ffad52,#d85a22); font-weight:bold; cursor:pointer; }
+#watermarkTextInput { width:min(190px,42vw); min-height:28px; padding:4px 8px; border:1px solid #765966; border-radius:7px; color:#fff4ea; background:#17121e; font:12px 'TikTokDisplay',Arial,sans-serif; }
+#watermark-bar .watermark-control,.watermark-toggle { display:inline-flex; align-items:center; gap:5px; color:#e7d4ca; font-size:11px; white-space:nowrap; }
+#watermarkPosition,#watermarkBlendMode { padding:4px 6px; border:1px solid #765966; border-radius:7px; color:#fff4ea; background:#17121e; font:11px 'TikTokDisplay',Arial,sans-serif; }
+#watermark-bar input[type="range"] { width:72px; accent-color:#ff9654; }
+#watermark-bar output { min-width:30px; color:#ffd5b1; font-size:10px; }
+.watermark-toggle input { accent-color:#ff873e; }
+#clearWatermarkBtn { padding:4px 8px; font-size:11px; }
+#watermarkFileName { max-width:140px; overflow:hidden; color:rgba(244,220,207,.58); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:700px) {
+  #watermark-bar { justify-content:flex-start; gap:6px; padding:7px 8px; }
+  #watermark-bar strong { width:100%; }
+  #watermark-bar input[type="range"] { width:58px; }
+  #watermarkFileName { max-width:100px; }
+}
